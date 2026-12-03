@@ -1,0 +1,15 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useMutation } from '@tanstack/react-query'
+import { ArrowRight, CheckCircle2 } from 'lucide-react'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+import { apiRequest } from '../services/api.js'
+
+const schema = z.object({ name: z.string().trim().min(2, 'Ingresá tu nombre.'), phone: z.string().trim().min(6, 'Ingresá un teléfono válido.'), email: z.union([z.email(), z.literal('')]).optional(), message: z.string().trim().max(2000).optional(), consent: z.literal(true, { error: 'Necesitamos tu consentimiento para guardar estos datos.' }) })
+
+export default function LeadForm({ source = 'contact', title = 'Contanos qué necesitás', description = 'Dejanos tus datos y el equipo se va a comunicar con vos.' }) {
+  const { register, handleSubmit, reset, formState: { errors } } = useForm({ resolver: zodResolver(schema), defaultValues: { name: '', phone: '', email: '', message: '', consent: false } })
+  const submit = useMutation({ mutationFn: (values) => apiRequest('/leads', { method: 'POST', body: JSON.stringify({ ...values, source }) }), onSuccess: () => reset() })
+  if (submit.isSuccess) return <div className="lead-form-success"><CheckCircle2 size={22} /><div><strong>Ya recibimos tu consulta.</strong><span>Gracias por escribirnos. Nuestro equipo se va a contactar.</span></div><button type="button" onClick={() => submit.reset()}>Enviar otra consulta</button></div>
+  return <form className="lead-form" onSubmit={handleSubmit((values) => submit.mutate(values))}><div><h2>{title}</h2><p>{description}</p></div><label>Nombre y apellido<input {...register('name')} autoComplete="name" placeholder="Tu nombre" />{errors.name && <small className="field-error">{errors.name.message}</small>}</label><label>Teléfono<input {...register('phone')} autoComplete="tel" inputMode="tel" placeholder="381…" />{errors.phone && <small className="field-error">{errors.phone.message}</small>}</label><label className="lead-form-wide">Correo electrónico <small>Opcional</small><input {...register('email')} autoComplete="email" type="email" placeholder="nombre@correo.com" />{errors.email && <small className="field-error">{errors.email.message}</small>}</label><label className="lead-form-wide">¿En qué podemos ayudarte? <small>Opcional</small><textarea {...register('message')} placeholder="Contanos brevemente qué necesitás" />{errors.message && <small className="field-error">{errors.message.message}</small>}</label><label className="lead-form-consent"><input type="checkbox" {...register('consent')} /><span>Autorizo el uso de mis datos para que RED ÓPTICA FTTH responda mi consulta.</span></label>{errors.consent && <small className="field-error lead-form-wide">{errors.consent.message}</small>}{submit.isError && <small className="field-error lead-form-wide">{submit.error.message}</small>}<button className="button button-primary lead-form-wide" disabled={submit.isPending}>{submit.isPending ? 'Enviando…' : 'Enviar consulta'} <ArrowRight size={15} /></button></form>
+}

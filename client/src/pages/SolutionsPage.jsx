@@ -1,0 +1,19 @@
+import { ArrowRight, Building2, Camera, Check, House, MapPin, Trees, Wifi } from 'lucide-react'
+import LeadForm from '../components/LeadForm.jsx'
+
+const solutions = [
+  { id: 'barrios', icon: House, number: '01', title: 'Barrios cerrados', intro: 'Una red pensada para conectar cada lote y darle más valor a toda la comunidad.', details: ['Fibra óptica hasta cada vivienda', 'WiFi en espacios comunes', 'Cámaras y monitoreo de accesos'], tone: 'blue' },
+  { id: 'edificios', icon: Building2, number: '02', title: 'Edificios', intro: 'Conectividad organizada para cada departamento, con infraestructura preparada para crecer.', details: ['Distribución de fibra por montantes', 'Conexión independiente por unidad', 'WiFi en áreas comunes y cámaras'], tone: 'violet' },
+  { id: 'campos', icon: Trees, number: '03', title: 'Estancias y campos', intro: 'Llevamos conectividad a los puntos clave de establecimientos y grandes extensiones.', details: ['Interconexión de galpones y oficinas', 'WiFi y fibra según el terreno', 'Cámaras y monitoreo remoto'], tone: 'green' },
+]
+
+export default function SolutionsPage() {
+  return <>
+    <section className="page-hero"><div className="container page-hero-inner"><div className="eyebrow eyebrow-blue">Proyectos especiales</div><h1>Una red diseñada<br />a tu <span>medida.</span></h1><p>Infraestructura de fibra, WiFi y seguridad para conectar espacios completos.</p></div></section>
+    <section className="section solutions-page-section"><div className="container"><div className="solutions-intro"><div><div className="eyebrow eyebrow-blue">Pensamos en el conjunto</div><h2>Más que internet.<br /><span>Una solución integral.</span></h2></div><p>Relevamos el espacio, entendemos cómo se usa y proyectamos una red que acompañe cada necesidad. Cada proyecto empieza con una conversación.</p></div>
+      <div className="solution-detail-list">{solutions.map(({ id, icon: Icon, number, title, intro, details, tone }) => <article className={`solution-detail tone-${tone}`} id={id} key={id}><div className="solution-detail-visual"><div className="detail-lines"><span /><span /><span /><span /></div><div className="detail-icon"><Icon size={31} /></div><span className="detail-number">{number}</span><span className="detail-tag"><Wifi size={13} /> Fibra + conectividad</span></div><div className="solution-detail-copy"><div className="eyebrow eyebrow-blue">Soluciones para {title.toLowerCase()}</div><h3>{title}</h3><p>{intro}</p><ul>{details.map((detail) => <li key={detail}><Check size={16} />{detail}</li>)}</ul><a className="button button-primary" href={`https://wa.me/543813947792?text=${encodeURIComponent(`Hola, quiero conversar sobre una solución para ${title.toLowerCase()}.`)}`} target="_blank" rel="noreferrer">Solicitar asesoramiento <ArrowRight size={16} /></a></div></article>)}</div>
+      <div className="project-process"><div><div className="eyebrow eyebrow-blue">Del primer contacto a la puesta en marcha</div><h2>Un proceso claro,<br /><span>de punta a punta.</span></h2></div><div className="process-steps"><div><span>01</span><strong>Relevamiento</strong><p>Conocemos el lugar y las necesidades.</p></div><div><span>02</span><strong>Proyecto</strong><p>Diseñamos la red y la propuesta.</p></div><div><span>03</span><strong>Instalación</strong><p>Implementamos la infraestructura.</p></div><div><span>04</span><strong>Soporte</strong><p>Acompañamos el funcionamiento.</p></div></div></div>
+    </div></section>
+    <section className="section business-lead-section"><div className="container business-lead-container"><div><div className="eyebrow eyebrow-blue">Proyecto empresarial</div><h2>Construyamos una red<br /><span>que te acompañe.</span></h2><p>Contanos sobre el espacio y el equipo se comunica para coordinar un relevamiento.</p></div><LeadForm source="business" title="Solicitar presupuesto" description="Dejanos tus datos y unas líneas sobre el proyecto." /></div></section>
+  </>
+}

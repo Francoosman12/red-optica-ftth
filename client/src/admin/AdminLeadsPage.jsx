@@ -1,0 +1,10 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { apiRequest } from '../services/api.js'
+
+const statuses = [['new', 'Nuevo'], ['contacted', 'Contactado'], ['qualified', 'Calificado'], ['closed', 'Cerrado']]
+export default function AdminLeadsPage() {
+  const queryClient = useQueryClient()
+  const { data, isPending, isError } = useQuery({ queryKey: ['admin-leads'], queryFn: () => apiRequest('/admin/leads?limit=100') })
+  const update = useMutation({ mutationFn: ({ id, status }) => apiRequest(`/admin/leads/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }), onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin-leads'] }) })
+  return <><div className="admin-page-heading"><div><div className="eyebrow eyebrow-blue">Prospectos</div><h1>Leads</h1><p>Interesados que llegaron desde los canales del sitio.</p></div></div>{isError && <div className="admin-error">No pudimos cargar los leads.</div>}<section className="admin-table-card"><div className="admin-table-heading"><div><h2>Contactos recibidos</h2><p>{data?.pagination?.total ?? 0} registros</p></div></div>{isPending ? <div className="admin-empty">Cargando leads…</div> : data?.data?.length ? <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Nombre</th><th>Contacto</th><th>Origen</th><th>Consulta</th><th>Estado</th></tr></thead><tbody>{data.data.map((lead) => <tr key={lead._id}><td><strong>{lead.name}</strong></td><td>{lead.phone}<small>{lead.email}</small></td><td>{lead.source}</td><td className="lead-message">{lead.message || '—'}{lead.address?.street && <small>{lead.address.street} {lead.address.number}, {lead.address.city}</small>}</td><td><select className="admin-status-select" value={lead.status} onChange={(e) => update.mutate({ id: lead._id, status: e.target.value })}>{statuses.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></td></tr>)}</tbody></table></div> : <div className="admin-empty">Todavía no hay leads. Los formularios públicos se conectan en la siguiente etapa.</div>}</section></>
+}
